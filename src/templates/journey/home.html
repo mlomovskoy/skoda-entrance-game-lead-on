@@ -118,7 +118,7 @@
         {% for learner in leaderboard %}
         <li><a class="leaderboard-preview-row{% if learner.is_current %} current-learner{% endif %}" href="{% url 'journey:competitor_profile' learner.id %}">
           <span class="leaderboard-rank">{% if learner.rank == 1 %}✦{% else %}{{ learner.rank }}{% endif %}</span>
-          <span class="leaderboard-person"><strong>{{ learner.display_name }}</strong><small>{% if learner.is_current %}{% if LANGUAGE_CODE == "cs" %}Vy{% else %}You{% endif %} · {% endif %}{{ learner.completed_missions }} {% if LANGUAGE_CODE == "cs" %}misí{% else %}missions{% endif %}</small></span>
+          <span class="leaderboard-person"><strong>{{ learner.display_name }}</strong><small>{% if learner.is_current %}{% if LANGUAGE_CODE == "cs" %}Vy{% else %}You{% endif %} · {% endif %}{{ learner.completed_missions }} {% if LANGUAGE_CODE == "cs" %}misí{% else %}mission{{ learner.completed_missions|pluralize }}{% endif %}</small></span>
           <strong class="leaderboard-xp">{{ learner.total_xp }} XP</strong>
         </a></li>
         {% empty %}
