@@ -9,7 +9,8 @@
 
 ## What it does
 
-- Journeys with levels and missions that unlock, XP, progress saved per account, a dashboard and a community leaderboard.
+- Journeys with levels and missions that unlock, XP, badges for milestones, progress saved per account, a dashboard and a community leaderboard.
+- Personalisation: each leader picks a focus topic and gets an extra level built for it.
 - Completing a mission asks a short question before it counts.
 - A document library built from the organisers' sample files: each document shows its extracted passages and a protected download of the original.
 - "Ask Lea": an offline, rule-based guide (AIML-inspired) that answers only from the indexed documents and cites the passage it used. No external AI service.
@@ -85,7 +86,8 @@ Data flow: Slack files in `data/raw/` → `make ingest` extracts text and splits
 
 - Video, audio and image files are not indexed (13 of the 51 sample files).
 - Reflection answers are accepted when non-empty and are not stored or scored; quizzes are basic.
-- Content is fictional seed data plus the indexed documents; per-role journeys (business, IT, HR) are not built.
+- Content is fictional seed data plus the indexed documents; personalisation is by focus topic only (no separate first-time vs experienced paths, no per-role journeys).
+- Badges are computed from progress (first mission, a level cleared, 500 XP, all missions done); they are not configurable in the admin yet.
 - Tested with the automated test suite and a local SQLite run; mobile layout and Czech copy have had only a quick check.
 
 ## Working with Git

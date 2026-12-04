@@ -287,3 +287,12 @@ blockquote span { display: block; margin-top: 8px; color: #77867f; font-size: 9p
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+.badges-card { margin-bottom: 14px; }
+.badge-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.badge { display: flex; gap: 8px; align-items: center; padding: 8px; border: 1px solid var(--line); border-radius: 10px; opacity: .55; }
+.badge.earned { opacity: 1; border-color: var(--green); }
+.badge-icon { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--line); font-size: 12px; }
+.badge.earned .badge-icon { background: var(--green); color: white; }
+.badge strong { display: block; font-size: 11px; }
+.badge small { display: block; color: var(--muted); font-size: 9px; }

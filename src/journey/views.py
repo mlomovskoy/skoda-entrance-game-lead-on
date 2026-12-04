@@ -138,8 +138,21 @@ def home(request):
         None,
     )
 
+    cs = request.LANGUAGE_CODE.startswith("cs")
+    levels_done = sum(1 for j in journeys if j.mission_count and j.completed_missions == j.mission_count)
+    badges = [
+        {"icon": "★", "earned": complete_count >= 1, "name": "První krok" if cs else "First step",
+         "hint": "Dokončete první misi" if cs else "Complete your first mission"},
+        {"icon": "◆", "earned": levels_done >= 1, "name": "Úroveň hotova" if cs else "Level cleared",
+         "hint": "Dokončete celou úroveň" if cs else "Finish a whole level"},
+        {"icon": "▲", "earned": xp >= 500, "name": "500 XP", "hint": "Získejte 500 XP" if cs else "Earn 500 XP"},
+        {"icon": "●", "earned": bool(all_complete), "name": "Lídr na startu" if cs else "Ready to lead",
+         "hint": "Dokončete všechny mise" if cs else "Complete every mission"},
+    ]
+
     context = {
         "journeys": journeys,
+        "badges": badges,
         "journey_cards": [
             {"journey": journey, "index": index, "is_unlocked": unlocked[index]}
             for index, journey in enumerate(journeys)

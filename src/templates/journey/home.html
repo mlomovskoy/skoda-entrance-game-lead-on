@@ -105,6 +105,12 @@
       <p class="muted">{% if LANGUAGE_CODE == "cs" %}Zdroje zatím nejsou k dispozici.{% else %}No resources are available yet.{% endif %}</p>
       {% endfor %}
     </article>
+    <article class="leaderboard-card badges-card">
+      <div class="section-title"><div><p class="eyebrow">{% if LANGUAGE_CODE == "cs" %}MILNÍKY{% else %}MILESTONES{% endif %}</p><h2>{% if LANGUAGE_CODE == "cs" %}Odznaky{% else %}Badges{% endif %}</h2></div></div>
+      <ul class="badge-list">
+        {% for badge in badges %}<li class="badge{% if badge.earned %} earned{% endif %}" title="{{ badge.hint }}"><span class="badge-icon" aria-hidden="true">{{ badge.icon }}</span><span><strong>{{ badge.name }}</strong><small>{% if badge.earned %}{% if LANGUAGE_CODE == "cs" %}Získáno{% else %}Earned{% endif %}{% else %}{{ badge.hint }}{% endif %}</small></span></li>{% endfor %}
+      </ul>
+    </article>
     <article class="leaderboard-card">
       <div class="section-title"><div><p class="eyebrow">{% if LANGUAGE_CODE == "cs" %}SPOLEČNÝ POKROK{% else %}GROWING TOGETHER{% endif %}</p><h2>{% if LANGUAGE_CODE == "cs" %}Žebříček zkušeností{% else %}Experience leaderboard{% endif %}</h2></div><a href="{% url 'journey:competition' %}">{{ ui.view_all }}</a></div>
       <p class="leaderboard-caption">{% if LANGUAGE_CODE == "cs" %}Podle bodů za dokončené mise{% else %}Ranked by completed-mission XP{% endif %}</p>
