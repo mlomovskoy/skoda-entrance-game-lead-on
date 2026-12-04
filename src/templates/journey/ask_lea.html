@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.assistant }} · LEAD/ON{% endblock %}
+{% block content %}
+<section class="assistant-page">
+  <a class="back-link" href="{% url 'journey:home' %}">← {{ ui.back_journey }}</a>
+  <div class="coach-head"><span class="coach-icon" aria-hidden="true">✦</span><div><p class="eyebrow">{% if LANGUAGE_CODE == "cs" %}LOKÁLNÍ PRŮVODCE{% else %}LOCAL DOCUMENT GUIDE{% endif %}</p><h1>{{ ui.assistant }}</h1></div></div>
+  <p class="muted">{% if LANGUAGE_CODE == "cs" %}Pravidlový offline chat hledá v místních dokumentech a cituje nalezené pasáže. Nepoužívá generativní AI. Preferované jméno si zapamatuje v profilu; můžete ji kdykoli požádat, aby ho zapomněla.{% else %}An offline, rule-based chat searches local documents and cites the passages it finds. It does not use generative AI. Lea remembers your preferred name in your profile; you can ask her to forget it at any time.{% endif %}</p>
+
+  <section class="collection-card" aria-labelledby="collection-title">
+    <div class="section-title">
+      <div><p class="eyebrow">{% if LANGUAGE_CODE == "cs" %}DOKUMENTY{% else %}DOCUMENTS{% endif %}</p><h2 id="collection-title">{% if LANGUAGE_CODE == "cs" %}Sbírka {{ collection_language }}{% else %}{{ collection_language }} collection{% endif %}</h2></div>
+      <span>{{ collection.document_count }} {% if LANGUAGE_CODE == "cs" %}dokumentů{% else %}documents{% endif %} · {{ collection.passage_count }} {% if LANGUAGE_CODE == "cs" %}pasáží{% else %}passages{% endif %}</span>
+    </div>
+    <form method="post" class="collection-actions">
+      {% csrf_token %}
+      <button class="secondary-button" type="submit" name="action" value="reindex">{% if LANGUAGE_CODE == "cs" %}Znovu načíst dokumenty{% else %}Reindex documents{% endif %}</button>
+      {% if collection.indexed_at %}<small>{% if LANGUAGE_CODE == "cs" %}Poslední indexace{% else %}Last indexed{% endif %}: {{ collection.indexed_at }}</small>{% endif %}
+    </form>
+    {% if collection.documents %}
+    <details class="collection-list">
+      <summary>{% if LANGUAGE_CODE == "cs" %}Zobrazit zaindexované dokumenty{% else %}Show indexed documents{% endif %}</summary>
+      <ul>{% for document in collection.documents %}<li>{{ document.title }} <small>({{ document.path }})</small></li>{% endfor %}</ul>
+    </details>
+    {% elif not collection.warnings %}
+    <p class="empty-state">{% if LANGUAGE_CODE == "cs" %}Zatím nejsou zaindexované žádné dokumenty. Přidejte soubory do data/raw/{{ collection_language }}/ a spusťte indexaci.{% else %}No documents are indexed yet. Add files to data/raw/{{ collection_language }}/ and reindex.{% endif %}</p>
+    {% endif %}
+    {% if collection.warnings %}
+    <details class="collection-list warning-list">
+      <summary>{% if LANGUAGE_CODE == "cs" %}Upozornění při zpracování{% else %}Processing warnings{% endif %} ({{ collection.warnings|length }})</summary>
+      <ul>{% for warning in collection.warnings %}<li>{{ warning.path }} — {{ warning.reason }}</li>{% endfor %}</ul>
+    </details>
+    {% endif %}
+  </section>
+
+  <section class="chat-history" aria-label="{% if LANGUAGE_CODE == 'cs' %}Konverzace{% else %}Conversation{% endif %}" aria-live="polite">
+    {% for turn in conversation %}
+    <article class="chat-turn">
+      <p class="question-echo">{{ turn.question }}</p>
+      <div class="answer-card">
+        <p class="eyebrow">{% if LANGUAGE_CODE == "cs" %}{% if turn.status == "NO_ANSWER" %}Bez odpovědi{% elif turn.status == "PARTIAL_ANSWER" %}Částečná odpověď{% elif turn.status == "CLARIFICATION_REQUIRED" %}Upřesněte prosím{% elif turn.status == "CONFLICTING_INFORMATION" %}Zdroje se liší{% elif turn.status == "CONVERSATION" %}Lea{% elif turn.status == "RELEVANT_PASSAGES" %}Související pasáže{% else %}Odpověď ze zdrojů{% endif %}{% else %}{% if turn.status == "NO_ANSWER" %}No answer{% elif turn.status == "PARTIAL_ANSWER" %}Partial answer{% elif turn.status == "CLARIFICATION_REQUIRED" %}Please clarify{% elif turn.status == "CONFLICTING_INFORMATION" %}Sources differ{% elif turn.status == "CONVERSATION" %}Lea{% elif turn.status == "RELEVANT_PASSAGES" %}Related passages{% else %}Answer from sources{% endif %}{% endif %}</p>
+        <p>{{ turn.answer }}</p>
+        {% for source in turn.sources %}
+        <details class="source-reference">
+          <summary>{{ source.title }}{% if source.section %} · {{ source.section }}{% endif %}{% if source.page %} · {% if LANGUAGE_CODE == "cs" %}strana{% else %}page{% endif %} {{ source.page }}{% endif %}</summary>
+          <p class="source-path">{{ source.path }}</p>
+          <blockquote>{{ source.excerpt }}</blockquote>
+          {% if source.context %}<details><summary>{% if LANGUAGE_CODE == "cs" %}Zobrazit sousední pasáže{% else %}Show nearby context{% endif %}</summary><p class="source-context">{{ source.context }}</p></details>{% endif %}
+        </details>
+        {% empty %}
+        {% if turn.status == "NO_ANSWER" %}<p class="muted">{% if LANGUAGE_CODE == "cs" %}Žádné zdroje nebyly nalezeny.{% else %}No source passages were found.{% endif %}</p>{% endif %}
+        {% endfor %}
+        {% if turn.debug %}
+        <details class="developer-inspection">
+          <summary>{% if LANGUAGE_CODE == "cs" %}Jak byla odpověď nalezena{% else %}How this response was found{% endif %}</summary>
+          <dl>
+            <dt>{% if LANGUAGE_CODE == "cs" %}Typ otázky{% else %}Question type{% endif %}</dt><dd>{{ turn.debug.question_type }}</dd>
+            <dt>{% if LANGUAGE_CODE == "cs" %}Klíčová slova{% else %}Search terms{% endif %}</dt><dd>{{ turn.debug.keywords|join:", " }}</dd>
+            <dt>{% if LANGUAGE_CODE == "cs" %}Rozšířený dotaz{% else %}Expanded query{% endif %}</dt><dd>{{ turn.debug.expanded_query }}</dd>
+            {% if turn.debug.ranking_score %}<dt>{% if LANGUAGE_CODE == "cs" %}Skóre řazení (nikoli pravděpodobnost){% else %}Ranking score (not a probability){% endif %}</dt><dd>{{ turn.debug.ranking_score }}</dd>{% endif %}
+            {% if turn.debug.reason %}<dt>{% if LANGUAGE_CODE == "cs" %}Důvod{% else %}Reason{% endif %}</dt><dd>{{ turn.debug.reason }}</dd>{% endif %}
+          </dl>
+          {% if turn.debug.candidates %}<ul>{% for candidate in turn.debug.candidates %}<li>{{ candidate.path }} · {{ candidate.score }}</li>{% endfor %}</ul>{% endif %}
+        </details>
+        {% endif %}
+      </div>
+    </article>
+    {% empty %}
+    <p class="empty-state">{% if LANGUAGE_CODE == "cs" %}Zeptejte se na téma z dokumentů. Lea zobrazí zdrojové pasáže nebo přizná, že odpověď nenašla.{% else %}Ask about a topic in the documents. Lea will cite supporting passages or say when it cannot find an answer.{% endif %}</p>
+    {% endfor %}
+  </section>
+
+  <form method="post" class="ask-form">
+    {% csrf_token %}
+    <label class="sr-only" for="question">{{ ui.assistant }}</label>
+    <input id="question" name="question" maxlength="500" placeholder="{{ ui.ask_placeholder }}" required>
+    <button class="primary-button" type="submit" name="action" value="ask">{{ ui.send }}</button>
+  </form>
+  <form method="post" class="reset-form">
+    {% csrf_token %}
+    <button class="text-link" type="submit" name="action" value="reset">{% if LANGUAGE_CODE == "cs" %}Vymazat konverzaci{% else %}Reset conversation{% endif %}</button>
+  </form>
+</section>
+{% endblock %}

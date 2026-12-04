@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ ui.leadership_journey }} · LEAD/ON{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">{{ ui.your_path }}</p>
+    <h1>{% if LANGUAGE_CODE == "cs" %}Dobrý den.<br><em>Pojďme udělat další krok.</em>{% else %}Good to see you.<br><em>Ready for one small win?</em>{% endif %}</h1>
+  </div>
+  <div class="weekly-card">
+    <span>{{ ui.milestone }}</span><strong>{{ complete_count }}/{{ mission_count }}</strong>
+    <small>{{ ui.complete }}</small>
+    <div class="progress-track"><i style="width: {{ progress }}%"></i></div>
+  </div>
+</section>
+
+<section class="content-grid">
+  <div class="journey-column">
+    <div class="section-title">
+      <div><p class="eyebrow">{{ ui.your_path }}</p><h2>{{ ui.leadership_journey }}</h2></div>
+      <span>{{ journeys|length }} {{ ui.levels }} · {{ ui.personalized }}</span>
+    </div>
+    <div class="level-tabs">
+      {% for card in journey_cards %}
+      {% if card.is_unlocked %}
+      <a class="level-tab{% if card.index == active_index %} active{% endif %}" href="{% url 'journey:home' %}?level={{ card.journey.slug }}">
+        <span class="level-number">{{ forloop.counter }}</span><small>{% if card.journey.is_personalized %}{{ ui.your_interest }}{% else %}{% if LANGUAGE_CODE == "cs" %}ÚROVEŇ{% else %}LEVEL{% endif %} {{ forloop.counter|stringformat:"02d" }}{% endif %}</small>
+        <strong>{{ card.journey.localized_title }}</strong>
+      </a>
+      {% else %}
+      <div class="level-tab locked" aria-label="{{ card.journey.localized_title }}. {{ ui.locked }}">
+        <span class="level-number">⌑</span><small>{% if LANGUAGE_CODE == "cs" %}ZAMČENO{% else %}LOCKED{% endif %}</small>
+        <strong>{{ card.journey.localized_title }}</strong>
+      </div>
+      {% endif %}
+      {% empty %}
+      <p class="empty-state">{% if LANGUAGE_CODE == "cs" %}Zatím nejsou připravené žádné úrovně.{% else %}No journey levels have been configured yet.{% endif %}</p>
+      {% endfor %}
+    </div>
+
+    {% if active_journey %}
+    <article class="level-card">
+      <div class="level-accent"></div>
+      <div class="level-header">
+        <div>
+          <p class="eyebrow">{% if LANGUAGE_CODE == "cs" %}ÚROVEŇ{% else %}LEVEL{% endif %} {{ active_index|add:1|stringformat:"02d" }}</p>
+          <h2>{{ active_journey.localized_title }}</h2>
+          <p>{{ active_journey.localized_summary }}</p>
+        </div>
+        <div class="level-score"><strong>{{ active_journey.completed_missions }}/{{ active_journey.mission_count }}</strong><small>{{ ui.complete }}</small></div>
+      </div>
+      <div class="mission-list">
+        {% for mission in active_journey.missions.all %}
+        <article class="mission{% if mission.id in completed_ids %} done{% endif %}">
+          <span class="mission-check" aria-hidden="true">{% if mission.id in completed_ids %}✓{% else %}{% if mission.kind == "read" %}▤{% elif mission.kind == "watch" %}▷{% elif mission.kind == "listen" %}♫{% else %}◎{% endif %}{% endif %}</span>
+          <div class="mission-copy">
+            <small>{% if mission.kind == "read" %}{{ ui.read }}{% elif mission.kind == "watch" %}{{ ui.watch }}{% elif mission.kind == "listen" %}{{ ui.listen }}{% else %}{{ ui.action }}{% endif %}</small>
+            <strong>{{ mission.localized_title }}</strong>
+            <span>{{ mission.localized_detail }}</span>
+          </div>
+          <div class="mission-meta"><span>{{ mission.minutes }} {{ ui.min }}</span><b>+{{ mission.xp }} {{ ui.xp }}</b></div>
+          <form method="post" action="{% url 'journey:toggle_mission' mission.id %}"{% if mission.id not in completed_ids %} data-completion-question="{% if LANGUAGE_CODE == 'cs' %}Jaké je dnes počasí?{% else %}How is the weather today?{% endif %}"{% endif %}>
+            {% csrf_token %}
+            {% if mission.id not in completed_ids %}<input type="hidden" name="reflection_answer">{% endif %}
+            <button class="mission-action{% if mission.id in completed_ids %} completed{% endif %}" type="submit" aria-label="{% if mission.id in completed_ids %}{% if LANGUAGE_CODE == 'cs' %}Označit jako nedokončené{% else %}Mark as incomplete{% endif %}{% else %}{% if LANGUAGE_CODE == 'cs' %}Označit jako dokončené{% else %}Mark as complete{% endif %}{% endif %}">
+              {% if mission.id in completed_ids %}{% if LANGUAGE_CODE == "cs" %}Zrušit{% else %}Undo{% endif %}{% else %}{% if LANGUAGE_CODE == "cs" %}Hotovo{% else %}Done{% endif %}{% endif %}
+            </button>
+          </form>
+        </article>
+        {% empty %}
+        <p class="empty-state">{% if LANGUAGE_CODE == "cs" %}Do této úrovně zatím nebyly přidány mise.{% else %}No missions have been added to this level yet.{% endif %}</p>
+        {% endfor %}
+      </div>
+      {% if last_complete %}
+      <form class="unlock-card" method="post" action="{% url 'journey:create_level' %}">
+        {% csrf_token %}
+        <span class="sparkle" aria-hidden="true">✦</span>
+        <div><strong>{{ ui.next_level }}</strong><span>{{ ui.next_level_hint }}</span></div>
+        <label class="sr-only" for="interest-select">{{ ui.your_interest }}</label>
+        <select id="interest-select" name="interest">
+          {% for interest in interests %}<option value="{{ interest.slug }}"{% if interest.slug == selected_interest %} selected{% endif %}>{{ interest.label }}</option>{% endfor %}
+        </select>
+        <button class="primary-button" type="submit">{{ ui.create_next }}</button>
+      </form>
+      {% endif %}
+    </article>
+    {% endif %}
+  </div>
+
+  <aside class="right-rail">
+    <article class="coach-card">
+      <div class="coach-head"><span class="coach-icon" aria-hidden="true">✦</span><div><p class="eyebrow">{{ ui.ai_guide }}</p><h2>{{ ui.assistant }}</h2></div><i aria-hidden="true"></i></div>
+      <p>{% if LANGUAGE_CODE == "cs" %}Najděte ukázkový zdroj nebo si promyslete další krok.{% else %}Find a sample resource or think through a useful next step.{% endif %}</p>
+      <a class="coach-link" href="{% url 'journey:library' %}">⌕ {{ ui.find_policy }}</a>
+      <a class="coach-link primary" href="{% url 'journey:ask_lea' %}">{{ ui.assistant }} <span aria-hidden="true">↗</span></a>
+      <small>{{ ui.ask_note }}</small>
+    </article>
+    <article class="library-card">
+      <div class="section-title"><div><p class="eyebrow">{{ ui.library_for_you }}</p><h2>{{ ui.useful_now }}</h2></div><a href="{% url 'journey:library' %}">{{ ui.view_all }}</a></div>
+      {% for resource in resources %}
+      <a class="resource-row" href="{% url 'journey:resource_detail' resource.slug %}">
+        <span class="resource-icon" aria-hidden="true">▤</span><span><strong>{{ resource.localized_title }}</strong><small>{{ resource.localized_tag }}</small></span><span aria-hidden="true">›</span>
+      </a>
+      {% empty %}
+      <p class="muted">{% if LANGUAGE_CODE == "cs" %}Zdroje zatím nejsou k dispozici.{% else %}No resources are available yet.{% endif %}</p>
+      {% endfor %}
+    </article>
+    <article class="leaderboard-card">
+      <div class="section-title"><div><p class="eyebrow">{% if LANGUAGE_CODE == "cs" %}SPOLEČNÝ POKROK{% else %}GROWING TOGETHER{% endif %}</p><h2>{% if LANGUAGE_CODE == "cs" %}Žebříček zkušeností{% else %}Experience leaderboard{% endif %}</h2></div><a href="{% url 'journey:competition' %}">{{ ui.view_all }}</a></div>
+      <p class="leaderboard-caption">{% if LANGUAGE_CODE == "cs" %}Podle bodů za dokončené mise{% else %}Ranked by completed-mission XP{% endif %}</p>
+      <ol class="leaderboard-preview">
+        {% for learner in leaderboard %}
+        <li><a class="leaderboard-preview-row{% if learner.is_current %} current-learner{% endif %}" href="{% url 'journey:competitor_profile' learner.id %}">
+          <span class="leaderboard-rank">{% if learner.rank == 1 %}✦{% else %}{{ learner.rank }}{% endif %}</span>
+          <span class="leaderboard-person"><strong>{{ learner.display_name }}</strong><small>{% if learner.is_current %}{% if LANGUAGE_CODE == "cs" %}Vy{% else %}You{% endif %} · {% endif %}{{ learner.completed_missions }} {% if LANGUAGE_CODE == "cs" %}misí{% else %}missions{% endif %}</small></span>
+          <strong class="leaderboard-xp">{{ learner.total_xp }} XP</strong>
+        </a></li>
+        {% empty %}
+        <li class="muted">{% if LANGUAGE_CODE == "cs" %}Zatím nejsou žádní účastníci.{% else %}No learners yet.{% endif %}</li>
+        {% endfor %}
+      </ol>
+      {% if leaderboard_rank and leaderboard_rank > 5 %}<p class="your-rank-note">{% if LANGUAGE_CODE == "cs" %}Vaše pořadí{% else %}Your rank{% endif %}: <strong>#{{ leaderboard_rank }}</strong></p>{% endif %}
+    </article>
+    <blockquote>{% if LANGUAGE_CODE == "cs" %}„Cílem není vědět všechno. Důležité je vědět, kde hledat a koho se zeptat.“{% else %}“The goal isn’t to know everything. It’s to know where to look — and who to ask.”{% endif %}<span>{% if LANGUAGE_CODE == "cs" %}Poznámka pro nové vedoucí{% else %}New leader field note{% endif %}</span></blockquote>
+  </aside>
+</section>
+<script src="{% static 'journey/js/mission_prompt.js' %}" defer></script>
+{% endblock %}

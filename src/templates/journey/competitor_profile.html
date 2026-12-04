@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ competitor.display_name }} · {{ ui.competition }} · LEAD/ON{% endblock %}
+{% block content %}
+<section class="resource-detail">
+  <a class="back-link" href="{% url 'journey:competition' %}">← {{ ui.competition }}</a>
+  <p class="eyebrow">{% if LANGUAGE_CODE == "cs" %}ÚČASTNÍK ŽEBŘÍČKU{% else %}LEADERBOARD PROFILE{% endif %}</p>
+  <h1>{{ competitor.display_name }}</h1>
+  <div class="profile-stats">
+    <article><span>{% if LANGUAGE_CODE == "cs" %}Pořadí{% else %}Rank{% endif %}</span><strong>#{{ competitor.rank }}</strong></article>
+    <article><span>{{ ui.xp }}</span><strong>{{ competitor.total_xp }}</strong></article>
+    <article><span>{% if LANGUAGE_CODE == "cs" %}Dokončené mise{% else %}Completed missions{% endif %}</span><strong>{{ competitor.completed_missions }}</strong></article>
+  </div>
+  <section class="document-passages">
+    <h2>{% if LANGUAGE_CODE == "cs" %}Dokončené mise{% else %}Completed missions{% endif %}</h2>
+    {% for completion in completions %}
+    <article class="completed-mission-row">
+      <span><strong>{{ completion.mission.localized_title }}</strong><small>{{ completion.mission.journey.localized_title }}</small></span>
+      <strong>+{{ completion.mission.xp }} {{ ui.xp }}</strong>
+    </article>
+    {% empty %}
+    <p class="empty-state">{% if LANGUAGE_CODE == "cs" %}Zatím nebyla dokončena žádná mise.{% else %}No missions completed yet.{% endif %}</p>
+    {% endfor %}
+  </section>
+</section>
+{% endblock %}

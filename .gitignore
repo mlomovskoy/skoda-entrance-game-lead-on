@@ -1,0 +1,102 @@
+# Dependencies
+node_modules/
+
+# Build output and tooling caches
+dist/
+build/
+coverage/
+.vite/
+.cache/
+staticfiles/
+*.tsbuildinfo
+
+# Environment variables and local overrides
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+*.local
+
+# Credentials, tokens, certificates, and service accounts
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.jks
+*.keystore
+credentials.json
+secrets.json
+service-account*.json
+serviceAccount*.json
+*-service-account.json
+google-credentials*.json
+
+# Firebase local/project-specific state
+.firebase/
+.firebaserc
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+firebase-applet-config.json
+
+# Private or generated data
+/data/raw/*
+!/data/raw/CZ/
+!/data/raw/EN/
+!/data/raw/.gitkeep
+/data/raw/CZ/*
+!/data/raw/CZ/.gitkeep
+/data/raw/EN/*
+!/data/raw/EN/.gitkeep
+/data/processed/*
+!/data/processed/CZ/
+!/data/processed/EN/
+!/data/processed/.gitkeep
+/data/processed/CZ/*
+!/data/processed/CZ/.gitkeep
+/data/processed/EN/*
+!/data/processed/EN/.gitkeep
+uploads/
+private/
+docs/private/
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.bak
+
+# Logs, diagnostics, and temporary files
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+*.swp
+*.swo
+*.pid
+.eslintcache
+
+# Test and runtime artifacts
+.nyc_output/
+playwright-report/
+test-results/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+
+# IDE and OS metadata
+.idea/
+.vscode/
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+Desktop.ini
+*~
+
+# Local AI-agent and workspace metadata
+.codex/
+.agents/
+.claude/

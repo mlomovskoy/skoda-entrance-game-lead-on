@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ resource.localized_title }} · LEAD/ON{% endblock %}
+{% block content %}
+<article class="resource-detail">
+  <a class="back-link" href="{% url 'journey:library' %}">← {{ ui.back_journey }}</a>
+  <p class="eyebrow">{{ resource.localized_tag }}</p>
+  <h1>{{ resource.localized_title }}</h1>
+  <div class="resource-copy">{{ resource.localized_content|linebreaks }}</div>
+  <p class="demo-note">{{ ui.ask_note }}</p>
+</article>
+{% endblock %}

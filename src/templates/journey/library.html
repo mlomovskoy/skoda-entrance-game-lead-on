@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.resource_library }} · LEAD/ON{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <p class="eyebrow">{{ ui.library_for_you }}</p><h1>{{ ui.resource_library }}</h1>
+  <p class="muted">{% if LANGUAGE_CODE == "cs" %}Procházejte místní dokumenty i ukázkové materiály pro cestu vedoucího.{% else %}Browse indexed local documents alongside sample materials for your leadership journey.{% endif %}</p>
+</section>
+<section class="library-section">
+  <div class="section-title">
+    <div><p class="eyebrow">{% if LANGUAGE_CODE == "cs" %}INDEXOVANÉ ZDROJE{% else %}INDEXED SOURCES{% endif %}</p><h2>{% if LANGUAGE_CODE == "cs" %}Dokumenty {{ collection_language }}{% else %}{{ collection_language }} documents{% endif %}</h2></div>
+    <a class="text-link" href="{% url 'journey:ask_lea' %}">{% if LANGUAGE_CODE == "cs" %}Spravovat index v Lee{% else %}Manage index in Ask Lea{% endif %} ↗</a>
+  </div>
+  <div class="resource-grid library-document-grid">
+    {% for document in documents %}
+    <a class="resource-card" href="{% url 'journey:document_detail' document.id %}">
+      <span class="resource-icon" aria-hidden="true">▤</span><small>{{ document.path }}</small>
+      <h2>{{ document.title }}</h2>
+      <p>{% if LANGUAGE_CODE == "cs" %}{{ document.passage_count }} pasáží v dokumentu{% else %}{{ document.passage_count }} indexed passages{% endif %}</p>
+      <span class="resource-more">{% if LANGUAGE_CODE == "cs" %}Otevřít dokument{% else %}Open document{% endif %} ↗</span>
+    </a>
+    {% empty %}
+    <div class="empty-state library-empty">
+      <p>{% if LANGUAGE_CODE == "cs" %}V kolekci {{ collection_language }} zatím nejsou zaindexované dokumenty.{% else %}There are no indexed documents in the {{ collection_language }} collection yet.{% endif %}</p>
+      <a class="primary-button" href="{% url 'journey:ask_lea' %}">{% if LANGUAGE_CODE == "cs" %}Přejít k Lee a spustit indexaci{% else %}Open Lea to reindex documents{% endif %} ↗</a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+<section class="library-section">
+  <div class="section-title">
+    <div><p class="eyebrow">{{ ui.library_for_you }}</p><h2>{% if LANGUAGE_CODE == "cs" %}Ukázkové materiály{% else %}Sample resources{% endif %}</h2></div>
+  </div>
+  <div class="resource-grid">
+    {% for resource in resources %}
+    <a class="resource-card" href="{% url 'journey:resource_detail' resource.slug %}">
+      <span class="resource-icon" aria-hidden="true">▤</span><small>{{ resource.localized_tag }}</small>
+      <h2>{{ resource.localized_title }}</h2><p>{{ resource.localized_content|truncatewords:24 }}</p>
+      <span class="resource-more">{% if LANGUAGE_CODE == "cs" %}Otevřít zdroj{% else %}Open resource{% endif %} ↗</span>
+    </a>
+    {% empty %}
+    <p class="empty-state">{% if LANGUAGE_CODE == "cs" %}Ukázkové materiály zatím nejsou k dispozici.{% else %}No sample resources are available yet.{% endif %}</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

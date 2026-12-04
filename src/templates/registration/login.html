@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.login_title }} · LEAD/ON{% endblock %}
+{% block content %}
+<section class="login-wrap">
+  <div class="login-card">
+    <div class="brand login-brand"><span class="brand-mark">L</span><span>LEAD<span class="brand-light">/ON</span></span></div>
+    <p class="eyebrow">DEMO</p>
+    <h1>{{ ui.login_title }}</h1>
+    <p class="muted">{{ ui.login_hint }}</p>
+    <form method="post" class="stack-form">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      <label for="{{ form.username.id_for_label }}">{{ ui.username }}</label>
+      {{ form.username }}
+      {{ form.username.errors }}
+      <label for="{{ form.password.id_for_label }}">{{ ui.password }}</label>
+      {{ form.password }}
+      {{ form.password.errors }}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="primary-button" type="submit">{{ ui.sign_in }}</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

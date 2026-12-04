@@ -1,0 +1,120 @@
+[
+  {
+    "priority": 120,
+    "intent": "forget_name",
+    "pattern": "^(?:forget my name|forget my preferred name|please forget my name|zapomeň na mé jméno|zapomente na me jmeno|zapomeňte na mé jméno)[.!? ]*$",
+    "responses": {
+      "en": "Of course. I’ve forgotten your preferred name.",
+      "cs": "Samozřejmě. Vaše preferované jméno jsem zapomněla."
+    }
+  },
+  {
+    "priority": 115,
+    "intent": "remember_name",
+    "pattern": "^(?:my name is|call me|please call me|jmenuji se|jmenuju se|říkejte mi|rikejte mi)\\s+(?P<name>[^\\W\\d_][\\w'’-]{0,39})[.!? ]*$",
+    "responses": {
+      "en": "Nice to meet you, {name}. I’ll remember that for next time.",
+      "cs": "Těší mě, {name}. Budu si to pamatovat i příště."
+    }
+  },
+  {
+    "priority": 110,
+    "intent": "name_query",
+    "pattern": "^(?:what is my name|what's my name|do you remember my name|jak se jmenuji|pamatuješ si mé jméno|pamatujete si mé jméno)[?!. ]*$",
+    "responses": {
+      "en": "Your preferred name is {name}.",
+      "cs": "Vaše preferované jméno je {name}."
+    },
+    "unknown_responses": {
+      "en": "I don’t know your preferred name yet. You can tell me, for example, “My name is Alex.”",
+      "cs": "Vaše jméno zatím neznám. Můžete mi ho říct, například „Jmenuji se Alex.“"
+    }
+  },
+  {
+    "priority": 105,
+    "intent": "wellbeing",
+    "pattern": "^(?:how are you|how are you doing|how's it going|how is it going|jak se máš|jak se máte)[?!. ]*$",
+    "responses": {
+      "en": [
+        "I’m doing well, thank you for asking{name_suffix}. What’s on your mind today?",
+        "I’m here and ready to help{name_suffix}. How are your first days in the role going?"
+      ],
+      "cs": [
+        "Mám se dobře, děkuji za optání{name_suffix}. Co máte dnes na mysli?",
+        "Jsem tu a ráda pomohu{name_suffix}. Jak se vám zatím daří v nové roli?"
+      ]
+    }
+  },
+  {
+    "priority": 100,
+    "intent": "greeting",
+    "pattern": "^(?:hi|hello|hey|good morning|good afternoon|hi there|hello there|hi lea|hello lea|ahoj|dobrý den|dobry den|čau|cau)[.!? ]*$",
+    "responses": {
+      "en": "Hello{name_suffix}! What would be helpful to talk through today?",
+      "cs": "Dobrý den{name_suffix}! O čem si dnes chcete popovídat?"
+    }
+  },
+  {
+    "priority": 95,
+    "intent": "thanks",
+    "pattern": "^(?:thanks|thank you|thanks a lot|many thanks|děkuji|díky|moc děkuji|dekuju)[.!? ]*$",
+    "responses": {
+      "en": [
+        "You’re welcome{name_suffix}. I’m glad I could help.",
+        "Any time{name_suffix}. Is there anything else you’d like to explore?"
+      ],
+      "cs": [
+        "Rádo se stalo{name_suffix}. Jsem ráda, že jsem pomohla.",
+        "Kdykoli{name_suffix}. Chcete probrat ještě něco?"
+      ]
+    }
+  },
+  {
+    "priority": 90,
+    "intent": "support",
+    "pattern": ".*\\b(?:i am nervous|i'm nervous|i feel nervous|i am overwhelmed|i'm overwhelmed|i feel overwhelmed|i am unsure|i'm unsure|i feel unsure|i am worried|i'm worried|i feel worried|nervous about my first day|jsem nervózní|jsem nervozni|mám obavy|mam obavy|nevím si rady|nevim si rady|bojím se|bojim se)\\b.*",
+    "responses": {
+      "en": [
+        "That sounds like a lot to carry. Starting a new leadership role can feel uncertain; we can take it one step at a time. What feels most pressing?",
+        "It makes sense to feel that way in a new role. Would it help to talk through one specific situation or look for a relevant guide together?"
+      ],
+      "cs": [
+        "Toho může být hodně. Začátek ve vedoucí roli může přinášet nejistotu; můžeme postupovat krok za krokem. Co vás teď tíží nejvíc?",
+        "Je pochopitelné, že se tak cítíte v nové roli. Pomohlo by probrat konkrétní situaci, nebo společně najít příslušný průvodce?"
+      ]
+    }
+  },
+  {
+    "priority": 85,
+    "intent": "celebration",
+    "pattern": ".*\\b(?:i did it|i finished|i passed|i got promoted|my team succeeded|we did it|dokázal jsem|dokázala jsem|zvládl jsem|zvládla jsem|povýšili mě|povýšili mne|povedlo se nám)\\b.*",
+    "responses": {
+      "en": [
+        "That’s a real milestone — congratulations! What do you think helped you get there?",
+        "You did it! Take a moment to recognise that progress. What would you like to build on next?"
+      ],
+      "cs": [
+        "To je důležitý milník — gratuluji! Co vám podle vás pomohlo ho zvládnout?",
+        "Povedlo se vám to! Dopřejte si chvilku ocenit svůj pokrok. Na čem byste chtěl/a stavět dál?"
+      ]
+    }
+  },
+  {
+    "priority": 80,
+    "intent": "source_request",
+    "pattern": ".*\\b(?:source|sources|citation|citations|where did you find|show original|original text)\\b.*|.*\\b(?:zdroj|zdroje|citace|kde jsi našel|ukaž originál|původní text)\\b.*",
+    "responses": {
+      "en": "Here are the source passages from my previous answer.",
+      "cs": "Zde jsou zdrojové pasáže z mé předchozí odpovědi."
+    }
+  },
+  {
+    "priority": 75,
+    "intent": "more",
+    "pattern": "^(?:tell me more|more|go on|what about that|and then\\??|více|řekni mi více|pokračuj|a co potom\\??)[.!? ]*$",
+    "responses": {
+      "en": "Here is more context from the documents.",
+      "cs": "Zde je více souvislostí z dokumentů."
+    }
+  }
+]

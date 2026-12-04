@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ document.title }} · {{ ui.library }} · LEAD/ON{% endblock %}
+{% block content %}
+<section class="resource-detail">
+  <a class="back-link" href="{% url 'journey:library' %}">← {{ ui.back_library }}</a>
+  <p class="eyebrow">{{ collection_language }} · {{ document.path }}</p>
+  <h1>{{ document.title }}</h1>
+  <p class="muted">{% if LANGUAGE_CODE == "cs" %}Text extrahovaný z místního dokumentu. Otevřete původní soubor nebo se zeptejte Ley na jeho obsah.{% else %}Text extracted from a local document. Download the original file or ask Lea about its contents.{% endif %}</p>
+  <div class="document-actions">
+    <a class="primary-button" href="{{ download_url }}">{% if LANGUAGE_CODE == "cs" %}Stáhnout původní dokument{% else %}Download original document{% endif %} ↗</a>
+    <a class="secondary-button" href="{% url 'journey:ask_lea' %}">{% if LANGUAGE_CODE == "cs" %}Zeptat se Ley{% else %}Ask Lea{% endif %} ↗</a>
+  </div>
+  <section class="document-passages">
+    <h2>{% if LANGUAGE_CODE == "cs" %}Obsah{% else %}Extracted content{% endif %}</h2>
+    {% for passage in passages %}
+    <article class="document-passage">
+      <h3>{% if passage.section %}{{ passage.section }}{% else %}{% if LANGUAGE_CODE == "cs" %}Pasáž {{ forloop.counter }}{% else %}Passage {{ forloop.counter }}{% endif %}{% endif %}{% if passage.page %}<small> · {% if LANGUAGE_CODE == "cs" %}strana{% else %}page{% endif %} {{ passage.page }}</small>{% endif %}</h3>
+      <p>{{ passage.text|linebreaksbr }}</p>
+    </article>
+    {% empty %}
+    <p class="empty-state">{% if LANGUAGE_CODE == "cs" %}Pro tento dokument nebyly nalezeny žádné textové pasáže.{% else %}No text passages were extracted from this document.{% endif %}</p>
+    {% endfor %}
+  </section>
+</section>
+{% endblock %}

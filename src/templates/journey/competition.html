@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.competition }} · LEAD/ON{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <p class="eyebrow">{% if LANGUAGE_CODE == "cs" %}SPOLEČNÝ POKROK{% else %}GROWING TOGETHER{% endif %}</p>
+  <h1>{% if LANGUAGE_CODE == "cs" %}Žebříček zkušeností{% else %}Experience leaderboard{% endif %}</h1>
+  <p class="muted">{% if LANGUAGE_CODE == "cs" %}Pořadí podle zkušenostních bodů získaných dokončením misí. Každý postup se počítá, včetně začátků.{% else %}Ranked by experience points earned from completed missions. Every step counts, including the first one.{% endif %}</p>
+  {% if current_rank %}<p class="rank-summary">{% if LANGUAGE_CODE == "cs" %}Vaše pořadí{% else %}Your rank{% endif %}: <strong>#{{ current_rank }}</strong></p>{% endif %}
+</section>
+<section class="leaderboard-list" aria-label="{% if LANGUAGE_CODE == 'cs' %}Žebříček{% else %}Leaderboard{% endif %}">
+  {% for learner in leaderboard %}
+  <a class="leaderboard-row{% if learner.is_current %} current-learner{% endif %}" href="{% url 'journey:competitor_profile' learner.id %}">
+    <span class="leaderboard-rank">{% if learner.rank == 1 %}✦{% else %}{{ learner.rank }}{% endif %}</span>
+    <span class="leaderboard-person"><strong>{{ learner.display_name }}{% if learner.is_current %} <small>{% if LANGUAGE_CODE == "cs" %}(vy){% else %}(you){% endif %}</small>{% endif %}</strong><small>{{ learner.completed_missions }} {% if LANGUAGE_CODE == "cs" %}dokončených misí{% else %}completed missions{% endif %}</small></span>
+    <strong class="leaderboard-xp">{{ learner.total_xp }} {{ ui.xp }}</strong>
+  </a>
+  {% empty %}
+  <p class="empty-state">{% if LANGUAGE_CODE == "cs" %}Zatím nejsou žádní aktivní účastníci.{% else %}There are no active learners yet.{% endif %}</p>
+  {% endfor %}
+</section>
+{% endblock %}

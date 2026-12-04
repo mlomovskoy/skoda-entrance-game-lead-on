@@ -1,0 +1,67 @@
+{% load static %}
+<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}LEAD/ON{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'journey/css/app.css' %}">
+</head>
+<body>
+  <div class="app-shell">
+    {% if request.user.is_authenticated %}
+    <aside class="sidebar">
+      <a class="brand" href="{% url 'journey:home' %}" aria-label="LEAD/ON home">
+        <span class="brand-mark">L</span><span>LEAD<span class="brand-light">/ON</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-item{% if request.resolver_match.url_name == 'home' %} active{% endif %}" href="{% url 'journey:home' %}"><span aria-hidden="true">▦</span>{{ ui.journey }}</a>
+        <a class="nav-item{% if request.resolver_match.url_name == 'library' or request.resolver_match.url_name == 'resource_detail' or request.resolver_match.url_name == 'document_detail' %} active{% endif %}" href="{% url 'journey:library' %}"><span aria-hidden="true">▤</span>{{ ui.library }}</a>
+        <a class="nav-item{% if request.resolver_match.url_name == 'competition' or request.resolver_match.url_name == 'competitor_profile' %} active{% endif %}" href="{% url 'journey:competition' %}"><span aria-hidden="true">♟</span>{{ ui.competition }}</a>
+        <a class="nav-item{% if request.resolver_match.url_name == 'ask_lea' %} active{% endif %}" href="{% url 'journey:ask_lea' %}"><span aria-hidden="true">✦</span>{{ ui.assistant }} <span class="ai-pill">AIML</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        {% if progress != None %}
+        <div class="mini-progress">
+          <span>{{ ui.your_journey }}</span><strong>{{ progress }}%</strong>
+          <div class="progress-track"><i style="width: {{ progress }}%"></i></div>
+        </div>
+        {% endif %}
+        <div class="profile">
+          <span class="avatar">{{ request.user.username|slice:":1"|upper }}</span>
+          <span><strong>{{ request.user.username }}</strong><small>{{ ui.profile_label }}</small></span>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="text-button" type="submit" title="{{ ui.sign_out }}" aria-label="{{ ui.sign_out }}">↗</button>
+          </form>
+        </div>
+      </div>
+    </aside>
+    {% endif %}
+
+    <main class="main-content">
+      <header class="topbar">
+        <a class="mobile-brand" href="{% url 'journey:home' %}"><span class="brand-mark">L</span> LEAD/ON</a>
+        <div class="topbar-spacer"></div>
+        <form class="language-switch" action="{% url 'set_language' %}" method="post">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button type="submit" name="language" value="en" aria-label="{{ ui.english }}" lang="en">EN</button>
+          <button type="submit" name="language" value="cs" aria-label="{{ ui.czech }}" lang="cs">CZ</button>
+        </form>
+        {% if xp != None %}
+        <div class="xp"><span aria-hidden="true">✦</span><strong>{{ xp }} {{ ui.xp }}</strong></div>
+        {% endif %}
+      </header>
+
+      {% if messages %}
+      <div class="messages" role="status">
+        {% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}
+      </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>
