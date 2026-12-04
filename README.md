@@ -53,7 +53,7 @@ make run
 ```
 
 - URL: <http://localhost:8000> (admin: <http://localhost:8000/admin/> after `docker compose run --rm web python manage.py createsuperuser`)
-- Test login: user `demo`, password `demo-only-change-me`. A fictional account created by `make setup` (`seed_demo`) from the dummy values in `.env.example`.
+- Test login: user `demo`, password `demo`. A fictional account created by `make setup` (`seed_demo`) from the dummy values in `.env.example`.
 - Stop: `make stop`. Tests: `make test` (32 tests).
 
 ## Architecture
