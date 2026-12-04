@@ -25,13 +25,13 @@ class DocumentPipelineTests(SimpleTestCase):
                 "# Onboarding\n\nThe admission procedure begins with a role discussion.",
                 encoding="utf-8",
             )
-            (source / "recording.mp4").write_bytes(b"not parsed")
+            (source / "picture.png").write_bytes(b"not parsed")
 
             first = ingest_language([("CZ", source)], output, "CZ")
             passage = first["passages"][0]
             self.assertEqual(passage["section"], "Onboarding")
             self.assertIn("admission procedure", passage["search_text"])
-            self.assertEqual(first["warnings"][0]["path"], "CZ/recording.mp4")
+            self.assertEqual(first["warnings"][0]["path"], "CZ/picture.png")
 
             unchanged = ingest_language([("CZ", source)], output, "CZ")
             self.assertEqual(unchanged["documents"][0]["indexed_at"], first["documents"][0]["indexed_at"])

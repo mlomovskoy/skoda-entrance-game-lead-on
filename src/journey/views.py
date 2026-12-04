@@ -375,7 +375,7 @@ def document_download(request, document_id):
         raise Http404("Source document not found.")
     return FileResponse(
         source_path.open("rb"),
-        as_attachment=True,
+        as_attachment=not request.GET.get("inline"),
         filename=source_path.name,
         content_type=mimetypes.guess_type(source_path.name)[0],
     )

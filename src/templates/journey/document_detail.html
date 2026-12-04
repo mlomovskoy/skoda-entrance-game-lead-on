@@ -10,6 +10,11 @@
     <a class="primary-button" href="{{ download_url }}">{% if LANGUAGE_CODE == "cs" %}Stáhnout původní dokument{% else %}Download original document{% endif %} ↗</a>
     <a class="secondary-button" href="{% url 'journey:ask_lea' %}">{% if LANGUAGE_CODE == "cs" %}Zeptat se Ley{% else %}Ask Lea{% endif %} ↗</a>
   </div>
+  {% if document.file_type in "mp4 mov webm" %}
+  <video class="media-player" controls preload="metadata" src="{{ download_url }}?inline=1"></video>
+  {% elif document.file_type in "m4a mp3 wav" %}
+  <audio class="media-player" controls preload="metadata" src="{{ download_url }}?inline=1"></audio>
+  {% endif %}
   <section class="document-passages">
     <h2>{% if LANGUAGE_CODE == "cs" %}Obsah{% else %}Extracted content{% endif %}</h2>
     {% for passage in passages %}

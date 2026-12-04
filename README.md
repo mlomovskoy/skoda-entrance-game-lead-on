@@ -44,7 +44,7 @@
 make ingest
 ```
 
-Indexes the documents in `data/raw/` into `data/processed/CZ/` and `data/processed/EN/` (TXT, Markdown, HTML, text-layer PDF, DOCX, PPTX, XLSX, CSV). Unchanged files are skipped on the next run. Video, audio and images are reported as unsupported and skipped. With the organisers' files this indexes 38 documents (22 Czech, 16 English).
+Indexes the documents in `data/raw/` into `data/processed/CZ/` and `data/processed/EN/` (TXT, Markdown, HTML, text-layer PDF, DOCX, PPTX, XLSX, CSV). Unchanged files are skipped on the next run. Video and audio are listed in the library and play in the page (no text passages); images are reported as unsupported and skipped. With the organisers' files this gives 38 text documents (22 Czech, 16 English) plus 7 video/audio files.
 
 ## Run app
 
@@ -84,7 +84,7 @@ Data flow: Slack files in `data/raw/` → `make ingest` extracts text and splits
 
 ## Known limitations
 
-- Video, audio and image files are not indexed (13 of the 51 sample files).
+- Video and audio play in the library but are not transcribed, so Ask Lea cannot answer from them; the 6 image files are not indexed.
 - Reflection answers are accepted when non-empty and are not stored or scored; quizzes are basic.
 - Content is fictional seed data plus the indexed documents; personalisation is by focus topic only (no separate first-time vs experienced paths, no per-role journeys).
 - Badges are computed from progress (first mission, a level cleared, 500 XP, all missions done); they are not configurable in the admin yet.

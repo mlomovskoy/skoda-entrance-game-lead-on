@@ -27,6 +27,8 @@ from pypdf.errors import PdfReadError
 
 
 SUPPORTED_EXTENSIONS = {".csv", ".docx", ".htm", ".html", ".md", ".pdf", ".pptx", ".txt", ".xlsx"}
+# Video and audio are listed in the library (playable, no text passages).
+MEDIA_EXTENSIONS = {".m4a", ".mp3", ".mp4", ".mov", ".wav", ".webm"}
 MAX_PASSAGE_LENGTH = 1400
 
 
@@ -303,6 +305,19 @@ def ingest_language(
                 continue
             relative_path = (Path(root_name) / path.relative_to(root)).as_posix()
             extension = path.suffix.lower()
+            if extension in MEDIA_EXTENSIONS:
+                documents.append(
+                    {
+                        "id": _document_id(relative_path),
+                        "path": relative_path,
+                        "title": path.stem,
+                        "file_type": extension.lstrip("."),
+                        "content_hash": _sha256(path),
+                        "indexed_at": datetime.now(timezone.utc).isoformat(),
+                        "passage_count": 0,
+                    }
+                )
+                continue
             if extension not in SUPPORTED_EXTENSIONS:
                 warnings.append(
                     {"path": relative_path, "reason": f"Unsupported file type: {extension or 'none'}"}
